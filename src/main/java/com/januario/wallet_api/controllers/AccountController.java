@@ -31,7 +31,7 @@ public class AccountController {
     @PostMapping("/create")
     public ResponseEntity<GetAccountDTO> createAccount (@RequestBody @Validated PostAccountDTO data) {
 
-        GetAccountDTO result = accountService.createAccount(data).getBody();
+        GetAccountDTO result = accountService.createAccount(data);
 
         return ResponseEntity.ok(result);
 

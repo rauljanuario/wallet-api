@@ -42,7 +42,7 @@ class AccountControllerTest {
         PostAccountDTO dtoFictEntry =
                 new PostAccountDTO("Raul", "11122233345", "raul123", UserRole.ROLE_ADMIN);
 
-        ResponseEntity<GetAccountDTO> dtoFictExit = ResponseEntity.ok(new GetAccountDTO(1L, "Raul", UserRole.ROLE_ADMIN));
+        GetAccountDTO dtoFictExit = new GetAccountDTO(1L, "Raul", UserRole.ROLE_ADMIN);
 
         Mockito.when(accountService.createAccount(dtoFictEntry)).thenReturn(dtoFictExit);
 

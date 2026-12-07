@@ -22,11 +22,9 @@ public class AccountService {
 
     }
 
-    public ResponseEntity<GetAccountDTO> createAccount (@RequestBody PostAccountDTO data) throws ErrorCreateAccount{
+    public GetAccountDTO createAccount (PostAccountDTO data) throws ErrorCreateAccount{
 
-        if (accountRepository.existsByCpf(data.cpf())){
-            throw new ErrorCreateAccount("This CPF already exists");
-        }
+        validateCpfAlreadyExists(data.cpf());
 
         var newAccount = new Account();
         newAccount.setHolderName(data.holderName());
@@ -38,10 +36,7 @@ public class AccountService {
 
         accountRepository.save(newAccount);
 
-        return ResponseEntity.ok(
-                new GetAccountDTO(newAccount.getId(), newAccount.getHolderName(), data.role()
-                )
-        ) ;
+        return convertToGetAccountDTO(newAccount);
     }
 
     public void delete (Long id){
@@ -55,4 +50,13 @@ public class AccountService {
 
     }
 
+    private void validateCpfAlreadyExists(String cpf) throws ErrorCreateAccount {
+        if (accountRepository.existsByCpf(cpf)) {
+            throw new ErrorCreateAccount("This CPF already exists");
+        }
+    }
+
+    private GetAccountDTO convertToGetAccountDTO(Account account) {
+        return new GetAccountDTO(account.getId(), account.getHolderName(), account.getRole());
+    }
 }
