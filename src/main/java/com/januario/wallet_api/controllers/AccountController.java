@@ -28,7 +28,7 @@ public class AccountController {
     }
 
 
-    @PostMapping("/create")
+    @PostMapping()
     public ResponseEntity<GetAccountDTO> createAccount (@RequestBody @Validated PostAccountDTO data) {
 
         GetAccountDTO result = accountService.createAccount(data);
@@ -44,14 +44,14 @@ public class AccountController {
                 .toList();
     }
 
-    @GetMapping("/me")
+    @GetMapping("/simple-info")
     public ResponseEntity<GetAccountDTO> getSimpleInfoAccount (@AuthenticationPrincipal Account account){
 
         return ResponseEntity.ok(new GetAccountDTO(account.getId(), account.getHolderName(), account.getRole()));
 
     }
 
-    @GetMapping("/me/info")
+    @GetMapping("/complete-info")
     public ResponseEntity<GetInfoDTO> getCompleteInfoAccount (@AuthenticationPrincipal Account account){
 
         return ResponseEntity.ok(new GetInfoDTO(
