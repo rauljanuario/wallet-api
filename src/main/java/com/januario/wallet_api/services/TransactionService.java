@@ -1,5 +1,6 @@
 package com.januario.wallet_api.services;
 
+import com.januario.wallet_api.dtos.transactionDTO.DepositResponseDTO;
 import com.januario.wallet_api.dtos.transactionDTO.PostDepositDTO;
 import com.januario.wallet_api.dtos.transactionDTO.TransactionResponseDTO;
 import com.januario.wallet_api.models.Transaction;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 
 @Service
@@ -38,27 +40,36 @@ public class TransactionService {
         updateSenderAndReceiverBalances(sender, receiver, data.value());
 
         Transaction transaction = createTransfer(sender, receiver, data.value());
-
         Transaction saved = transactionRepository.save(transaction);
 
         return convertToTransactionResponseDTO(saved);
-
     }
 
     @Transactional
-    public Transaction executeDeposit (PostDepositDTO data){
+    public DepositResponseDTO executeDeposit (PostDepositDTO data){
 
         Account receiver = findAccountById(data.receiverAccountId());
-
         receiver.setBalance(receiver.getBalance().add(data.value()));
-
         accountRepository.save(receiver);
 
         Transaction deposit = createDeposit(receiver, data.value());
+        Transaction saved = transactionRepository.save(deposit);
 
-        return transactionRepository.save(deposit);
+        return convertToDepositResponseDTO(saved);
+    }
 
-
+    public List<TransactionResponseDTO> getAllTransactions(Account account) {
+        return transactionRepository
+                .findBySenderAccount_IdOrReceiverAccount_Id(account.getId(), account.getId()).stream()
+                .map(transaction -> new TransactionResponseDTO(
+                        transaction.getId(),
+                        transaction.getSenderAccount() != null ? transaction.getSenderAccount().getHolderName() : "EXTERNAL DEPOSIT",
+                        transaction.getReceiverAccount().getHolderName(),
+                        transaction.getAmount(),
+                        transaction.getType().toString(),
+                        transaction.getTimestamp()
+                ))
+                .toList();
     }
 
     private Account findAccountById(Long accountId) {
@@ -95,6 +106,13 @@ public class TransactionService {
                 transaction.getAmount(),
                 transaction.getType().toString(),
                 transaction.getTimestamp()
+        );
+    }
+
+    private DepositResponseDTO convertToDepositResponseDTO(Transaction transaction) {
+        return new DepositResponseDTO(
+                transaction.getReceiverAccount().getHolderName(),
+                transaction.getAmount()
         );
     }
 

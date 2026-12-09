@@ -20,54 +20,23 @@ import java.util.List;
 public class TransactionController {
 
     private final TransactionService transactionService;
-    private final TransactionRepository transactionRepository;
 
-    public TransactionController(TransactionService transactionService, TransactionRepository transactionRepository){
+    public TransactionController(TransactionService transactionService){
         this.transactionService = transactionService;
-        this.transactionRepository = transactionRepository;
-
     }
 
     @PostMapping
-    public ResponseEntity<TransactionResponseDTO> transfer(@RequestBody @Valid PostTransferDTO data){
-
-        TransactionResponseDTO result = transactionService.executeTransfer(data);
-
-        return ResponseEntity.ok(result);
-
+    public ResponseEntity<TransactionResponseDTO> createTransfer(@RequestBody @Valid PostTransferDTO data){
+        return ResponseEntity.ok(transactionService.executeTransfer(data));
     }
 
     @PostMapping("/deposit")
-    public ResponseEntity<DepositResponseDTO> deposit(@RequestBody @Valid PostDepositDTO data){
-
-        Transaction result = transactionService.executeDeposit(data);
-
-        var response = new DepositResponseDTO(
-
-                result.getReceiverAccount().getHolderName(),
-                result.getAmount()
-
-        );
-
-        return ResponseEntity.ok(response);
-
+    public ResponseEntity<DepositResponseDTO> createDeposit(@RequestBody @Valid PostDepositDTO data){
+        return ResponseEntity.ok(transactionService.executeDeposit(data));
     }
 
     @GetMapping
-    public List<TransactionResponseDTO> transactions(@AuthenticationPrincipal Account account){
-
-        return transactionRepository
-                .findBySenderAccount_IdOrReceiverAccount_Id(account.getId(), account.getId()).stream()
-                .map(transaction -> new TransactionResponseDTO(
-                        transaction.getId(),
-                        transaction.getSenderAccount() != null ? transaction.getSenderAccount().getHolderName() : "EXTERNAL DEPOSIT",
-                        transaction.getReceiverAccount().getHolderName(),
-                        transaction.getAmount(),
-                        transaction.getType().toString(),
-                        transaction.getTimestamp()
-                ))
-                .toList();
-    }
-
-
+    public List<TransactionResponseDTO> getAllTransactions(@AuthenticationPrincipal Account account){
+        return ResponseEntity.ok(transactionService.getAllTransactions(account)).getBody();
+        }
 }
