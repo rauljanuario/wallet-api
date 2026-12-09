@@ -1,6 +1,7 @@
 package com.januario.wallet_api.services;
 
 import com.januario.wallet_api.dtos.accountDTO.GetAccountDTO;
+import com.januario.wallet_api.dtos.accountDTO.GetInfoDTO;
 import com.januario.wallet_api.dtos.accountDTO.PostAccountDTO;
 import com.januario.wallet_api.exceptions.ErrorCreateAccount;
 import com.januario.wallet_api.models.Account;
@@ -9,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
 
 @Service
 public class AccountService {
@@ -39,6 +42,24 @@ public class AccountService {
         return convertToGetAccountDTO(newAccount);
     }
 
+    public List<GetAccountDTO> getAllAccounts (){
+        return accountRepository.findAll().stream()
+                .map(account -> new GetAccountDTO(
+                        account.getId(),
+                        account.getHolderName(),
+                        account.getRole()))
+                .toList();
+    }
+
+    public GetAccountDTO getSimpleInfoAccount (Account account){
+        return convertToGetAccountDTO(account);
+    }
+
+    public GetInfoDTO getCompleteInfoAccount (Account account){
+        return convertToGetInfoDTO(account);
+    }
+
+
     public void delete (Long id){
 
         Account account = accountRepository.findById(id)
@@ -58,5 +79,16 @@ public class AccountService {
 
     private GetAccountDTO convertToGetAccountDTO(Account account) {
         return new GetAccountDTO(account.getId(), account.getHolderName(), account.getRole());
+    }
+
+    private GetInfoDTO convertToGetInfoDTO(Account account) {
+        return new GetInfoDTO(
+                account.getId(),
+                account.getHolderName(),
+                account.getCpf(),
+                account.getBalance(),
+                account.getRole(),
+                account.isActive()
+        );
     }
 }
