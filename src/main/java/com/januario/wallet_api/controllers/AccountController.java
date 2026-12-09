@@ -18,61 +18,36 @@ import java.util.List;
 @RequestMapping("/accounts")
 public class AccountController {
 
-
-    private final AccountRepository accountRepository;
     private final AccountService accountService;
 
-    public AccountController (AccountRepository accountRepository, AccountService accountService){
-        this.accountRepository = accountRepository;
+    public AccountController (AccountService accountService){
         this.accountService = accountService;
     }
 
 
     @PostMapping()
     public ResponseEntity<GetAccountDTO> createAccount (@RequestBody @Validated PostAccountDTO data) {
-
-        GetAccountDTO result = accountService.createAccount(data);
-
-        return ResponseEntity.ok(result);
-
+        return ResponseEntity.ok(accountService.createAccount(data));
     }
 
     @GetMapping
-    public List<GetAccountDTO> getAllAccounts (){
-        return accountRepository.findAll().stream()
-                .map(account -> new GetAccountDTO(account.getId(), account.getHolderName(), account.getRole()))
-                .toList();
+    public ResponseEntity<List<GetAccountDTO>> getAllAccounts (){
+        return ResponseEntity.ok(accountService.getAllAccounts());
     }
 
     @GetMapping("/simple-info")
     public ResponseEntity<GetAccountDTO> getSimpleInfoAccount (@AuthenticationPrincipal Account account){
-
-        return ResponseEntity.ok(new GetAccountDTO(account.getId(), account.getHolderName(), account.getRole()));
-
+        return ResponseEntity.ok(accountService.getSimpleInfoAccount(account));
     }
 
     @GetMapping("/complete-info")
     public ResponseEntity<GetInfoDTO> getCompleteInfoAccount (@AuthenticationPrincipal Account account){
-
-        return ResponseEntity.ok(new GetInfoDTO(
-
-                account.getId(),
-                account.getHolderName(),
-                account.getCpf(),
-                account.getBalance(),
-                account.getRole(),
-                account.isActive()
-
-        ));
-
+        return ResponseEntity.ok(accountService.getCompleteInfoAccount(account));
     }
-
 
     @PutMapping("/{id}")
     public void deleteAccount (@PathVariable Long id){
-
         accountService.delete(id);
-
     }
 
 
