@@ -3,6 +3,7 @@ package com.januario.wallet_api.controllers;
 import com.januario.wallet_api.dtos.accountDTO.PostLoginDTO;
 import com.januario.wallet_api.dtos.accountDTO.LoginResponseDTO;
 import com.januario.wallet_api.models.Account;
+import com.januario.wallet_api.services.AuthService;
 import com.januario.wallet_api.services.TokenService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -17,29 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/login")
 public class AuthController {
 
-    private final AuthenticationManager manager;
-    private final TokenService tokenService;
+    private final AuthService authService;
 
-    public AuthController(AuthenticationManager manager, TokenService tokenService){
-        this.manager = manager;
-        this.tokenService = tokenService;
+    public AuthController(AuthService authService) {
+        this.authService = authService;
     }
 
     @PostMapping
-    public ResponseEntity login(@RequestBody @Valid PostLoginDTO data) {
-
-        var authenticationToken = new UsernamePasswordAuthenticationToken(data.cpf(), data.password());
-
-        var authentication = manager.authenticate(authenticationToken);
-
-        var account = (Account) authentication.getPrincipal();
-
-        var tokenJWT = tokenService.generateToken(account);
-
-        return  ResponseEntity.ok(new LoginResponseDTO(tokenJWT, account.getRole()));
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody @Valid PostLoginDTO data) {
+        return ResponseEntity.ok(authService.createLogin(data));
     }
-
-
-
 
 }
