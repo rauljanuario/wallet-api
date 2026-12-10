@@ -1,6 +1,6 @@
 package com.januario.wallet_api.controllers;
 
-import com.januario.wallet_api.dtos.accountDTO.GetAccountDTO;
+import com.januario.wallet_api.dtos.accountDTO.GetSimpleInfoDTO;
 import com.januario.wallet_api.dtos.accountDTO.PostAccountDTO;
 import com.januario.wallet_api.models.Account;
 import com.januario.wallet_api.models.UserRole;
@@ -15,7 +15,6 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -42,7 +41,7 @@ class AccountControllerTest {
         PostAccountDTO dtoFictEntry =
                 new PostAccountDTO("Raul", "11122233345", "raul123", UserRole.ROLE_ADMIN);
 
-        GetAccountDTO dtoFictExit = new GetAccountDTO(1L, "Raul", UserRole.ROLE_ADMIN);
+        GetSimpleInfoDTO dtoFictExit = new GetSimpleInfoDTO(1L, "Raul", UserRole.ROLE_ADMIN);
 
         Mockito.when(accountService.createAccount(dtoFictEntry)).thenReturn(dtoFictExit);
 
@@ -74,7 +73,7 @@ class AccountControllerTest {
         var result = accountController.getAllAccounts();
 
         // ASSERT
-        GetAccountDTO firstData = result.getFirst();
+        GetSimpleInfoDTO firstData = result.getFirst();
 
         Assertions.assertNotNull(result);
         Assertions.assertEquals(1, result.size());

@@ -1,11 +1,10 @@
 package com.januario.wallet_api.controllers;
 
 
-import com.januario.wallet_api.dtos.accountDTO.GetAccountDTO;
-import com.januario.wallet_api.dtos.accountDTO.GetInfoDTO;
+import com.januario.wallet_api.dtos.accountDTO.GetSimpleInfoDTO;
+import com.januario.wallet_api.dtos.accountDTO.GetCompleteInfoDTO;
 import com.januario.wallet_api.dtos.accountDTO.PostAccountDTO;
 import com.januario.wallet_api.models.Account;
-import com.januario.wallet_api.repositories.AccountRepository;
 import com.januario.wallet_api.services.AccountService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,22 +25,22 @@ public class AccountController {
 
 
     @PostMapping()
-    public ResponseEntity<GetAccountDTO> createAccount (@RequestBody @Validated PostAccountDTO data) {
+    public ResponseEntity<GetSimpleInfoDTO> createAccount (@RequestBody @Validated PostAccountDTO data) {
         return ResponseEntity.ok(accountService.createAccount(data));
     }
 
     @GetMapping
-    public ResponseEntity<List<GetAccountDTO>> getAllAccounts (){
+    public ResponseEntity<List<GetSimpleInfoDTO>> getAllAccounts (){
         return ResponseEntity.ok(accountService.getAllAccounts());
     }
 
     @GetMapping("/simple-info")
-    public ResponseEntity<GetAccountDTO> getSimpleInfoAccount (@AuthenticationPrincipal Account account){
+    public ResponseEntity<GetSimpleInfoDTO> getSimpleInfoAccount (@AuthenticationPrincipal Account account){
         return ResponseEntity.ok(accountService.getSimpleInfoAccount(account));
     }
 
     @GetMapping("/complete-info")
-    public ResponseEntity<GetInfoDTO> getCompleteInfoAccount (@AuthenticationPrincipal Account account){
+    public ResponseEntity<GetCompleteInfoDTO> getCompleteInfoAccount (@AuthenticationPrincipal Account account){
         return ResponseEntity.ok(accountService.getCompleteInfoAccount(account));
     }
 
