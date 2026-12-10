@@ -4,7 +4,7 @@ import com.januario.wallet_api.models.UserRole;
 
 import java.math.BigDecimal;
 
-public record GetInfoDTO(
+public record GetCompleteInfoDTO(
 
         Long id,
         String holderName,

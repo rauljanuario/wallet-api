@@ -1,15 +1,13 @@
 package com.januario.wallet_api.services;
 
-import com.januario.wallet_api.dtos.accountDTO.GetAccountDTO;
-import com.januario.wallet_api.dtos.accountDTO.GetInfoDTO;
+import com.januario.wallet_api.dtos.accountDTO.GetSimpleInfoDTO;
+import com.januario.wallet_api.dtos.accountDTO.GetCompleteInfoDTO;
 import com.januario.wallet_api.dtos.accountDTO.PostAccountDTO;
 import com.januario.wallet_api.exceptions.ErrorCreateAccount;
 import com.januario.wallet_api.models.Account;
 import com.januario.wallet_api.repositories.AccountRepository;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
@@ -25,7 +23,7 @@ public class AccountService {
 
     }
 
-    public GetAccountDTO createAccount (PostAccountDTO data) throws ErrorCreateAccount{
+    public GetSimpleInfoDTO createAccount (PostAccountDTO data) throws ErrorCreateAccount{
 
         validateCpfAlreadyExists(data.cpf());
 
@@ -42,20 +40,20 @@ public class AccountService {
         return convertToGetAccountDTO(newAccount);
     }
 
-    public List<GetAccountDTO> getAllAccounts (){
+    public List<GetSimpleInfoDTO> getAllAccounts (){
         return accountRepository.findAll().stream()
-                .map(account -> new GetAccountDTO(
+                .map(account -> new GetSimpleInfoDTO(
                         account.getId(),
                         account.getHolderName(),
                         account.getRole()))
                 .toList();
     }
 
-    public GetAccountDTO getSimpleInfoAccount (Account account){
+    public GetSimpleInfoDTO getSimpleInfoAccount (Account account){
         return convertToGetAccountDTO(account);
     }
 
-    public GetInfoDTO getCompleteInfoAccount (Account account){
+    public GetCompleteInfoDTO getCompleteInfoAccount (Account account){
         return convertToGetInfoDTO(account);
     }
 
@@ -77,12 +75,12 @@ public class AccountService {
         }
     }
 
-    private GetAccountDTO convertToGetAccountDTO(Account account) {
-        return new GetAccountDTO(account.getId(), account.getHolderName(), account.getRole());
+    private GetSimpleInfoDTO convertToGetAccountDTO(Account account) {
+        return new GetSimpleInfoDTO(account.getId(), account.getHolderName(), account.getRole());
     }
 
-    private GetInfoDTO convertToGetInfoDTO(Account account) {
-        return new GetInfoDTO(
+    private GetCompleteInfoDTO convertToGetInfoDTO(Account account) {
+        return new GetCompleteInfoDTO(
                 account.getId(),
                 account.getHolderName(),
                 account.getCpf(),
